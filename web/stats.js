@@ -9,8 +9,8 @@
       subtitle: "Проекты с отдельным томом ПУО на ecoportal.kz (каждая группа считается строго по одной базе площади)",
     },
     roos_opz: {
-      title: "РООС + ОПЗ (2024–2025)",
-      subtitle: "Свежие ЖК без отдельного ПУО: отходы СМР взяты из РООС, площади — из ТЭП в ОПЗ",
+      title: "РООС + ОПЗ (2021–2025)",
+      subtitle: "Проекты ЖК без отдельного ПУО: отходы СМР взяты из РООС, площади — из ТЭП в ОПЗ",
     },
   };
 
@@ -101,6 +101,9 @@
     document.getElementById("summary-heading").textContent = `Сводка по 3 раздельным группам расчёта · ${sInfo.title}`;
     document.getElementById("load-status").textContent = sInfo.subtitle;
     document.getElementById("wrap-hide-outliers").style.display = activeSource === "roos_opz" ? "" : "none";
+    const outCnt = (BUNDLE.roos_opz || []).filter((r) => r.outlier).length;
+    const lblOut = document.getElementById("lbl-hide-outliers");
+    if (lblOut) lblOut.textContent = `Без ${outCnt} выбросов (1–5 тыс. т на 1 блок)`;
 
     document.querySelectorAll("#source-tabs .tab-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.source === activeSource);
