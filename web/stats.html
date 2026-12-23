@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Расчёт отходов по ПУО и РООС+ОПЗ · Астана</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%2304121f'%3E%D0%A1%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="stats.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">АСТАНА · ЖК</div>
+      <div>
+        <h1>Расчёт строительных отходов: ПУО и РООС + ОПЗ</h1>
+        <p class="subtitle">Раздельный расчёт по 3 видам площади (отходы СМР без грунта и ТБО · ecoportal.kz)</p>
+      </div>
+    </div>
+
+    <nav class="top-nav">
+      <div class="tabs" id="source-tabs">
+        <button class="tab-btn active" type="button" data-source="puo">ПУО (2021–2024)</button>
+        <button class="tab-btn" type="button" data-source="roos_opz">РООС + ОПЗ (2024–2025)</button>
+      </div>
+      <a class="nav-pill nav-back" href="index.html">← На карту Нуры</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 id="summary-heading">Сводка по 3 раздельным группам расчёта · ПУО (2021–2024)</h2>
+          <p id="load-status">Загрузка данных...</p>
+        </div>
+      </div>
+      <div class="kpi-grid" id="summary-cards" style="grid-template-columns: repeat(3, minmax(240px, 1fr));"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Сколько проектов приходится на каждый диапазон (кг/м²)</h2>
+          <p>Клик по любому столбцу на графике сразу отфильтрует таблицу ниже по этому диапазону и группе</p>
+        </div>
+      </div>
+      <div id="group-charts" style="display:grid; grid-template-columns: repeat(3, minmax(280px, 1fr)); gap:14px;"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 id="tbl-heading">Проекты: Жилая площадь + отходы</h2>
+          <p>Клик по заголовку столбца сортирует таблицу; ссылки открывают исходные PDF на ecoportal.kz</p>
+        </div>
+        <div class="tabs" id="group-tabs">
+          <button class="tab-btn active" type="button" data-group="living">Жилая площадь + отходы</button>
+          <button class="tab-btn" type="button" data-group="apts">Общая площадь квартир + отходы</button>
+          <button class="tab-btn" type="button" data-group="total">Общая площадь здания + отходы</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="tbl-search" class="search-box" type="text" placeholder="Поиск по названию ЖК, улице, застройщику или ID..." />
+          <select id="tbl-bucket" class="filter-select">
+            <option value="ALL">Все диапазоны кг/м²</option>
+            <option value="0">&lt; 1 кг/м²</option>
+            <option value="1">1–5 кг/м²</option>
+            <option value="2">5–15 кг/м²</option>
+            <option value="3">15–30 кг/м²</option>
+            <option value="4">30–60 кг/м²</option>
+            <option value="5">&gt; 60 кг/м²</option>
+          </select>
+          <label class="check-pill">
+            <input type="checkbox" id="tbl-nura" />
+            <span>Только район Нура и прилегающие</span>
+          </label>
+          <label class="check-pill" id="wrap-hide-outliers" style="display:none;">
+            <input type="checkbox" id="tbl-hide-outliers" checked />
+            <span>Без 5 выбросов (2–5 тыс. т на 1 блок)</span>
+          </label>
+          <button id="btn-export-csv" class="btn-export" type="button">Скачать CSV таблицы</button>
+        </div>
+
+        <div class="table-wrap" id="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="stats.js?v=3"></script>
+</body>
+</html>

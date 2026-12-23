@@ -1,0 +1,6 @@
+data/raw/
+data/nura_raw/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

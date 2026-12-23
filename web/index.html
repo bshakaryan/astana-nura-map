@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Район Нура · ПДП, Красные линии, Здания (gis.esaulet.kz)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='%2304121f'%3E%D0%9D%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">НУРА</div>
+      <div>
+        <h1>Район Нура · ПДП, Красные линии и Здания</h1>
+        <p class="subtitle">Данные геопортала Астаны (gis.esaulet.kz · page_15)</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <a class="top-btn" href="stats.html">Статистика ПУО и отходов</a>
+      <button id="btn-sprk-modal" class="top-btn" type="button">Таблица СП РК</button>
+      <div class="top-stats" id="top-stats">Загрузка...</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <!-- 3 Requested Layers -->
+      <div class="panel-section">
+        <div class="section-title">Слои геопортала</div>
+        <label class="check-item">
+          <input type="checkbox" id="layer-pdp" checked />
+          <span class="swatch swatch-pdp"></span>
+          <span>Здания ПДП (проект)</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="layer-buildings" checked />
+          <span class="swatch swatch-bld"></span>
+          <span>Существующие здания</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="layer-redlines" checked />
+          <span class="swatch swatch-red"></span>
+          <span>Красные линии (сущ. и проект.)</span>
+        </label>
+        <label class="check-item" style="margin-top:4px; border-top:1px solid var(--border); padding-top:6px;">
+          <input type="checkbox" id="layer-floorlabels" checked />
+          <span class="swatch swatch-lbl">1 эт.</span>
+          <span>Подписи этажности на зданиях</span>
+        </label>
+        <button id="btn-fit-nura" class="mini-btn">Показать весь район Нура</button>
+      </div>
+
+      <!-- Filters: Functional & Floors -->
+      <div class="panel-section">
+        <div class="section-title">Фильтры объектов</div>
+
+        <label class="field-label" for="filter-cat">Функциональное назначение</label>
+        <select id="filter-cat">
+          <option value="ALL">Все назначения</option>
+        </select>
+
+        <label class="field-label" for="filter-floors">Этажность</label>
+        <select id="filter-floors">
+          <option value="ALL">Любая этажность</option>
+          <option value="1-3">1–3 этажа (малоэтажные / ИЖС)</option>
+          <option value="4-9">4–9 этажей (среднеэтажные)</option>
+          <option value="10-17">10–17 этажей (многоэтажные)</option>
+          <option value="18+">18+ этажей (высотные)</option>
+          <option value="none">Этажность не указана</option>
+        </select>
+      </div>
+
+      <!-- Summary by current filter -->
+      <div class="panel-section">
+        <div class="section-title">Сводка по выборке</div>
+        <div class="kpi-grid">
+          <div class="kpi-box" style="border-left:3px solid #38bdf8">
+            <span>Здания ПДП</span>
+            <strong id="kpi-pdp-cnt">—</strong>
+            <small id="kpi-pdp-gfa">—</small>
+          </div>
+          <div class="kpi-box" style="border-left:3px solid #22c55e">
+            <span>Существующие здания</span>
+            <strong id="kpi-bld-cnt">—</strong>
+            <small id="kpi-bld-gfa">—</small>
+          </div>
+        </div>
+        <div id="cat-breakdown" class="cat-breakdown"></div>
+      </div>
+
+      <!-- Search & Basemap -->
+      <div class="panel-section">
+        <label class="field-label" for="search-input">Поиск (назначение, название, адрес)</label>
+        <div class="search-row">
+          <input id="search-input" type="text" placeholder="Школа, ЖК, Туран, 12..." />
+          <button id="search-clear" title="Сбросить">✕</button>
+        </div>
+        <div id="search-results" class="search-results hidden"></div>
+
+        <label class="field-label" for="basemap-select" style="margin-top:6px;">Фон карты</label>
+        <select id="basemap-select">
+          <option value="osm_clean">Светлая карта (OSM)</option>
+          <option value="dark">Тёмная карта</option>
+          <option value="satellite">Спутник (Esri)</option>
+        </select>
+      </div>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div id="zoom-hint" class="zoom-hint hidden">Приблизьте карту (зум ≥ 17), чтобы увидеть «1 эт.» на зданиях</div>
+
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loading-text">Загрузка слоёв района Нура...</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="sprk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sprk-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="sprk-modal-title">Таблица нормативов расчёта объёма (СП РК)</h2>
+          <p class="modal-sub">Методика: Объём (м³) = Площадь контура (м²) × Расчётная высота H, где H = этажи × h<sub>эт</sub> + h<sub>кровля</sub></p>
+        </div>
+        <button id="btn-sprk-close" class="icon-btn" type="button" title="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="sprk-table">
+          <thead>
+            <tr>
+              <th>Тип объекта</th>
+              <th>Норматив</th>
+              <th>Высота этажа (h<sub>эт</sub>)</th>
+              <th>Кровля / покрытие (h<sub>кровля</sub>)</th>
+              <th>Условие применения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ИЖС, усадебные, коттеджи, таунхаусы</td>
+              <td>СП РК 3.02-102-2014</td>
+              <td>3,0 м</td>
+              <td>+1,0 м</td>
+              <td>Индивидуальное и малоэтажное жильё</td>
+            </tr>
+            <tr>
+              <td>МЖК со встроенными помещениями / паркингом (≥ 2 эт.)</td>
+              <td>СП РК 3.02-101-2012 (п. 4.4.6)</td>
+              <td>1 эт.: 3,6 м; далее 3,0 м</td>
+              <td>+1,5 м (≥ 5 эт.) / +0,6 м (&lt; 5 эт.)</td>
+              <td>В назначении есть коммерция, встроенные помещения или паркинг</td>
+            </tr>
+            <tr>
+              <td>Стилобат / 1-этажная встроенная часть МЖК</td>
+              <td>СП РК 3.02-101-2012 (п. 4.4.6)</td>
+              <td>3,6 м</td>
+              <td>+0,6 м</td>
+              <td>1 этаж в МЖК с коммерцией или площадью контура ≥ 250 м²</td>
+            </tr>
+            <tr>
+              <td>МЖК без встроенной коммерции, общежития</td>
+              <td>СП РК 3.02-101-2012</td>
+              <td>3,0 м</td>
+              <td>+1,5 м (≥ 5 эт.) / +0,6 м (&lt; 5 эт.)</td>
+              <td>Чисто жилые многоквартирные секции</td>
+            </tr>
+            <tr>
+              <td>Школы, детсады, ВУЗы, поликлиники, больницы</td>
+              <td>СП РК (общ. здания)</td>
+              <td>3,6 м</td>
+              <td>+1,5 м (≥ 4 эт.) / +1,0 м (&lt; 4 эт.)</td>
+              <td>Объекты образования и медицины</td>
+            </tr>
+            <tr>
+              <td>Спорткомплексы, арены, театры, музеи, дворцы</td>
+              <td>СП РК (спорт / культура)</td>
+              <td>5,5 м</td>
+              <td>+1,0 м</td>
+              <td>Зальные и большепролётные сооружения</td>
+            </tr>
+            <tr>
+              <td>ТРЦ, магазины, рестораны, кафе, автосалоны, рынки</td>
+              <td>СП РК (торговля / общепит)</td>
+              <td>4,2 м</td>
+              <td>+0,8 м</td>
+              <td>Торгово-коммерческие объекты</td>
+            </tr>
+            <tr>
+              <td>БЦ, офисы, административные здания, гостиницы, МФК</td>
+              <td>СП РК (обществ. / офисы)</td>
+              <td>3,6 м</td>
+              <td>+1,5 м (≥ 5 эт.) / +0,8 м (&lt; 5 эт.)</td>
+              <td>Деловые и административные объекты</td>
+            </tr>
+            <tr>
+              <td>Паркинги, гаражи</td>
+              <td>СП РК (паркинги)</td>
+              <td>3,3 м</td>
+              <td>+0,6 м</td>
+              <td>Наземные и многоуровневые паркинги</td>
+            </tr>
+            <tr>
+              <td>ТП, КТП, УКТП, РП, КПП, киоски, малые сооружения</td>
+              <td>СП РК (инж. / КПП)</td>
+              <td>3,2 м</td>
+              <td>+0,3 м</td>
+              <td>Инженерные будки, КПП или 1 эт. с площадью ≤ 80 м²</td>
+            </tr>
+            <tr>
+              <td>Производственные корпуса, склады, цеха, СТО, автомойки</td>
+              <td>СП РК (пром / склады)</td>
+              <td>5,4 м</td>
+              <td>+0,8 м</td>
+              <td>Промышленно-складские объекты</td>
+            </tr>
+            <tr>
+              <td>Неуточнённые («Здание», «Строящееся», «Не указано»)</td>
+              <td>СП РК (базовая оценка)</td>
+              <td>3,0 м (3,6 м при S ≥ 500 м² и &lt; 5 эт.)</td>
+              <td>+1,2 м (≥ 5 эт.) / +0,8 м / +0,6 м</td>
+              <td>Запасной расчёт при отсутствии детализации назначения</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="modal-note">Примечание: рассчитывается надземный строительный объём по контуру здания из геопортала и этажности. Подземные уровни (подвалы/подземный паркинг) не учтены, так как в открытых слоях ПДП и зданий указана только надземная этажность.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=16"></script>
+</body>
+</html>
