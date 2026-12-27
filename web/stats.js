@@ -52,7 +52,7 @@
   let sortDir = "desc";
 
   async function init() {
-    const resp = await fetch("data/puo_stats_bundle.json");
+    const resp = await fetch("data/puo_stats_bundle.json?v=4");
     BUNDLE = await resp.json();
     bindEvents();
     refreshAll();
